@@ -6,7 +6,7 @@
 
 **A lightweight Windows launcher for Spotify Desktop, Spicetify, and Marketplace.**
 
-**WARNING this is WIP it currently does use less ram sometimes doesnt use any cpu usage at all if you experince any problems please open a issue in the issues tab.**
+**WARNING Rustify Is A WIP If You Experince Any Bugs Please Open A Issue In The Issues Tab**
 
 <img width="907" height="129" alt="Rustify Usage" src="https://github.com/user-attachments/assets/f52def09-a5c7-4c7f-b556-883f5af095ae" />
 
