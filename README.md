@@ -38,7 +38,7 @@ If your copy includes the **Original Spotify** folder, its shortcuts correspond 
 
 ### How much memory does it save?
 
-In one playback comparison, Spotify’s processes averaged **972 MiB** in standard mode and **642 MiB** with the memory settings enabled. A separate run with animated Frosty effects averaged **734 MiB**. These are measurements from one PC. Themes, plugins, playback, browsing and Spotify updates can change the result.
+In one playback comparison, Spotify’s processes averaged **972 MiB** in standard mode and **642 MiB** with the memory settings enabled. A separate run with animated effects averaged **800 MiB** to **600 MiB** These are measurements from one PC. Themes, plugins, playback, browsing and Spotify updates can change the result.
 
 Default launches and repairs pass `--js-flags=--optimize-for-size` and `--enable-low-end-device-mode` to Spotify. These switches favor lower memory use without imposing a RAM limit. Try `--standard` if scrolling, artwork or playback becomes less responsive. Rustify does not guarantee lower CPU use.
 
