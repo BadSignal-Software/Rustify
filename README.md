@@ -1,82 +1,112 @@
 # Rustify
 
-**A Windows launcher for Spotify Desktop, Spicetify and Marketplace**  
-Version 0.3.0 · Windows 10 and 11 x64 · MIT license
+[![Version](https://img.shields.io/badge/Version-0.3.0-blue)](#)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20x64-0078D6)](#)
+[![License](https://img.shields.io/badge/License-MIT-green)](#)
 
-Rustify sets up missing components, checks whether Spotify’s interface needs repair, then starts Spotify and exits. You get the regular Spotify desktop player with Spicetify themes and extensions. Rustify runs no background watcher.
+**A lightweight Windows launcher for Spotify Desktop, Spicetify, and Marketplace.**
 
-## Quick start
+Rustify sets up missing components, verifies and repairs Spotify’s interface after updates, starts Spotify, and exits immediately—leaving **no background watcher** running. You get the standard Spotify desktop player enhanced with Spicetify themes and extensions.
 
-1. Run **`Rustify.exe`** as a regular Windows user. You only need the executable to start setup. The blue icon is embedded.
-2. Review the list of missing components. If Spotify is missing, finish the official installer and sign in inside Spotify.
-3. When prompted, right-click Spotify in the Windows system tray and choose **Quit**. Return to Rustify and click **OK**.
-4. After Spotify opens, select **Marketplace** to browse themes, extensions and snippets. Existing theme and plugin choices are preserved during normal repairs.
+---
 
-Use Rustify again after a Spotify update. It checks for a version change or missing interface files when you launch it. Spotify updates remain enabled.
+## 🚀 Quick Start
 
-### What you need
+1. **Run `Rustify.exe`** as a regular Windows user (the blue icon is embedded—no extra files are needed to start setup).
+2. **Install & Sign In:** Review the list of missing components. If Spotify is missing, finish the official installer and sign in **inside Spotify**.
+3. **Quit to Tray:** When prompted, right-click Spotify in the Windows system tray and select **Quit**. Return to Rustify and click **OK**.
+4. **Customize:** Once Spotify opens, click **Marketplace** to browse themes, extensions, and snippets.
 
-- The regular Windows desktop installation at `%APPDATA%\Spotify`. Rustify can install it. The Microsoft Store package and custom installation paths are unsupported.
-- Internet access for missing downloads and the Windows tools `curl.exe`, `tar.exe` and Windows PowerShell.
-- A Spotify account for listening. Spotify handles sign-in. Rustify does not ask for your password.
+> **Automatic Update Handling:** Spotify updates remain enabled. Simply launch Spotify through `Rustify.exe` after an update—it checks for version changes or missing interface files and repairs them automatically while preserving your themes and plugins.
 
-## Choose a launch mode
+### Requirements
 
-**Quit Spotify completely before switching modes.** Closing the window can leave Spotify running in the tray, and an existing process keeps its original settings.
+- **Installation:** The regular Windows desktop installation at `%APPDATA%\Spotify` (Rustify can install this for you). *Microsoft Store packages and custom installation paths are unsupported.*
+- **Environment:** Internet access for missing downloads, plus built-in Windows tools (`curl.exe`, `tar.exe`, and Windows PowerShell).
+- **Account:** A Spotify account. Spotify handles authentication directly—Rustify never asks for your password.
 
-| Goal | PowerShell command |
-| --- | --- |
-| Launch with lower-memory settings | `.\Rustify.exe` |
-| Keep Spicetify and use Spotify’s usual memory settings | `.\Rustify.exe --standard` |
-| Check Marketplace files and the navigation route without starting Spotify | `.\Rustify.exe --check` |
-| Reapply Spicetify and launch with lower-memory settings | `.\Rustify.exe --repair` |
-| Restore the original Spotify interface while keeping Spicetify preferences | `.\Rustify.exe --restore` |
+---
 
-Run these commands from the folder containing `Rustify.exe`. To repair without opening Spotify afterward, use `.\Rustify.exe --repair --no-launch`. The `--no-launch` modifier must follow a mode.
+## ⚙️ Launch Modes & CLI Commands
 
-If your copy includes the **Original Spotify** folder, its shortcuts correspond to `--standard`, `--repair` and `--restore`. Windows shortcuts can point to a specific installation path. Use the commands above if you move the folder or switch PCs.
+> ⚠️ **Important:** **Quit Spotify completely from the system tray before switching modes.** Closing the window leaves Spotify running in the background, and existing processes retain their original flags.
 
-### How much memory does it save?
+Run these commands in PowerShell from the folder containing `Rustify.exe`:
 
-In one playback comparison, Spotify’s processes averaged **972 MiB** in standard mode and **642 MiB** with the memory settings enabled. A separate run with animated effects averaged **800 MiB** to **600 MiB** These are measurements from one PC. Themes, plugins, playback, browsing and Spotify updates can change the result.
+| Command | Mode / Action |
+| :--- | :--- |
+| `.\Rustify.exe` | **Default:** Launch Spotify with lower-memory settings. |
+| `.\Rustify.exe --standard` | **Standard:** Keep Spicetify active using Spotify’s usual memory settings. |
+| `.\Rustify.exe --check` | **Verify:** Check Marketplace files and navigation routes without starting Spotify. |
+| `.\Rustify.exe --repair` | **Repair:** Reapply Spicetify and launch with lower-memory settings. |
+| `.\Rustify.exe --restore` | **Restore:** Revert to the original Spotify interface while keeping Spicetify preferences. |
 
-Default launches and repairs pass `--js-flags=--optimize-for-size` and `--enable-low-end-device-mode` to Spotify. These switches favor lower memory use without imposing a RAM limit. Try `--standard` if scrolling, artwork or playback becomes less responsive. Rustify does not guarantee lower CPU use.
+- **Headless Flag:** Append `--no-launch` after a mode (e.g., `.\Rustify.exe --repair --no-launch`) to perform maintenance without opening Spotify afterward.
+- **Included Shortcuts:** If your download includes the **Original Spotify** folder, its shortcuts map directly to `--standard`, `--repair`, and `--restore`. *(Note: Windows `.lnk` shortcuts point to fixed paths—use the PowerShell commands above if you move the folder or switch PCs.)*
 
-## Repair and recovery
+---
 
-| Symptom | What to do |
-| --- | --- |
-| Marketplace disappeared after an update | Launch Rustify. If Marketplace is still missing, quit Spotify and run `--repair`. |
-| The check passes but a plugin fails | The check verifies files and routing. Disable the affected extension in Marketplace and check its compatibility. |
-| Rustify reports a version mismatch | Open Spotify normally once, let it finish updating, then quit it and retry. Check the [Spicetify releases](https://github.com/spicetify/cli/releases) if the error persists. |
-| You want to keep the original interface | Run `--restore`, then open Spotify directly on future launches. Rustify’s normal launch reapplies Spicetify. |
+## 🧠 Memory Optimization
 
-Rustify stages changes in `%APPDATA%\spicetify\Rustify-work`. It checks the patched interface and matching backup before replacing the active files. If replacement fails, it attempts to undo completed moves. If Rustify reports an interrupted rollback, keep the recovery folder.
+Default launches and repairs pass `--js-flags=--optimize-for-size` and `--enable-low-end-device-mode` to Spotify. These flags encourage lower memory consumption without enforcing a hard RAM cap or guaranteeing lower CPU usage.
 
-- **Original interface packages** are stored in `%APPDATA%\spicetify\Backup`.
-- **Latest patch output** is written to `%APPDATA%\spicetify\Rustify-last.log` when the patch command returns. Review logs for personal paths before sharing them.
+- **Measured Benchmarks (Single-PC Tests):**
+  - **Standard Playback:** Averaged **642 MiB** with memory settings enabled vs. **972 MiB** in standard mode.
+  - **With Animated Effects:** Averaged **600 MiB – 800 MiB**.
+- **Trade-offs:** Actual usage varies based on themes, plugins, browsing, and Spotify updates. Switch to `--standard` if scrolling, artwork loading, or playback feels less responsive.
 
-## Downloads and compatibility
+---
 
-Rustify verifies the Spotify installer’s Windows signature and checks that its publisher is Spotify AB. It checks downloaded archives against pinned SHA-256 hashes for [Spicetify CLI 2.46.7](https://github.com/spicetify/cli/releases/tag/v2.46.7) and [Marketplace 1.0.12](https://github.com/spicetify/marketplace/releases/tag/v1.0.12). These pins apply to missing components. Existing installations are reused.
+## 🛠️ Troubleshooting & Recovery
 
-The launcher does not bundle Spotify, personal settings or third-party Marketplace plugins. It does not add itself to Windows startup or change the system PATH. Install extensions only from sources you trust.
+| Symptom | Solution |
+| :--- | :--- |
+| **Marketplace disappeared after an update** | Launch Rustify normally. If Marketplace is still missing, quit Spotify completely and run `.\Rustify.exe --repair`. |
+| **Check passes, but a plugin fails** | `--check` verifies core files and routing. Disable the broken extension in Marketplace and check its compatibility. |
+| **Version mismatch error** | Open Spotify normally once, let it finish updating, quit it from the tray, and retry. Check [Spicetify releases](https://github.com/spicetify/cli/releases) if the issue persists. |
+| **Want to keep stock Spotify** | Run `.\Rustify.exe --restore`, then open Spotify directly in the future (running Rustify normally reapplies Spicetify). |
 
-## Build from source
+### Backup & Rollback Safety
 
-Extract `Rustify-source.zip` and open PowerShell in the directory containing `Cargo.toml`. Use stable Rust for Windows x64. There are no third-party Cargo dependencies.
+Rustify stages changes in `%APPDATA%\spicetify\Rustify-work` and validates both the patched interface and matching backup before replacing active files. If a file move fails, Rustify automatically attempts to roll back completed changes *(if an interrupted rollback is reported, keep the recovery folder)*.
 
-The icon build step needs `rc.exe` from the Windows SDK or `llvm-rc.exe` for MSVC. For GNU builds, put `windres.exe` on PATH or set `WINDRES` to its full path. Keep `rustify.ico`, `rustify.rc` and `build.rs` in the project.
+- **Stock Backups:** `%APPDATA%\spicetify\Backup`
+- **Patch Logs:** `%APPDATA%\spicetify\Rustify-last.log` *(review for personal file paths before sharing)*
+
+---
+
+## 🔒 Security & Compatibility
+
+- **Signature & Hash Verification:** Rustify verifies that the Spotify installer carries a valid Windows Authenticode signature from **Spotify AB**, and validates missing downloads against pinned SHA-256 hashes for [Spicetify CLI 2.46.7](https://github.com/spicetify/cli/releases/tag/v2.46.7) and [Marketplace 1.0.12](https://github.com/spicetify/marketplace/releases/tag/v1.0.12). Existing installations are reused.
+- **Zero Bloat:** Does not bundle Spotify, personal data, or third-party plugins. Does not modify your system `PATH` or add itself to Windows startup. *Only install extensions from sources you trust.*
+
+---
+
+## 🔨 Build from Source
+
+Extract `Rustify-source.zip` and open PowerShell in the directory containing `Cargo.toml`. Built with stable Rust for Windows x64 with **zero third-party Cargo dependencies**.
+
+- **Icon Build Tools:** Requires `rc.exe` (Windows SDK) or `llvm-rc.exe` for MSVC builds. For GNU builds, ensure `windres.exe` is on `PATH` or set `WINDRES` to its full path. Keep `rustify.ico`, `rustify.rc`, and `build.rs` in the project root.
 
 ```powershell
+# Run unit tests
 cargo test --locked
+
+# Build release binary
 cargo build --release --locked
+
+# Verify an existing Spotify installation
 .\target\release\rustify.exe --check
 ```
 
-The last command checks an existing Spotify installation. To test the release downloads in a temporary directory without running the Spotify installer, use `cargo test --locked -- --include-ignored`.
+To test release downloads and hash verification in a temporary directory without running the Spotify installer:
 
-## License
+```powershell
+cargo test --locked -- --include-ignored
+```
 
-Rustify’s launcher code is MIT licensed. See `LICENSE` in the source package. Spotify, Spicetify and Marketplace have their own terms and licenses. Rustify is an independent project with no official affiliation or endorsement.
+---
 
+## 📄 License
+
+Rustify’s launcher code is licensed under the **MIT License** (see `LICENSE` in the source package). Spotify, Spicetify, and Marketplace are independent projects governed by their own terms and licenses; Rustify is not affiliated with or endorsed by either project.
