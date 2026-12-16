@@ -12,6 +12,18 @@
 
 Rustify sets up missing components, verifies and repairs Spotify’s interface after updates, starts Spotify, and exits immediately—leaving **no background watcher** running. You get the standard Spotify desktop player enhanced with Spicetify themes and extensions.
 
+**Languages Used In Rustify**
+**Rust** - Main executable, launcher, installer and repair system
+**JavaScript** - Theme animations and HD album artwork fixes
+**CSS	Spotify** - interface styling and visual effects
+**PowerShell** - Download verification, testing and Windows integration
+
+**Additional technologies**
+**TOML** - Rust project configuration.
+**YAML** - GitHub Actions build automation.
+**Markdown** - README and release notes.
+**Rustify itself is written in Rust. Spicetify's existing CLI is written in Go, and Spotify retains its original engine.**
+
 ---
 
 ## 🚀 Quick Start
