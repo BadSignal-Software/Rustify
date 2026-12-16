@@ -108,6 +108,6 @@ cargo test --locked -- --include-ignored
 
 ---
 
-## 📄 License
+## 📄Disclaimer
 
-**Disclaimer: Rustify is an independent, third-party launcher built to work alongside Spotify and Spicetify. While it utilizes the open-source Spicetify CLI and Marketplace tools to customize the Spotify desktop client, Rustify is not affiliated with, endorsed by, or officially connected to Spotify AB or the Spicetify team.**
+**Rustify is an independent, third-party launcher built to work alongside Spotify and Spicetify. While it utilizes the open-source Spicetify CLI and Marketplace tools to customize the Spotify desktop client, Rustify is not affiliated with, endorsed by, or officially connected to Spotify AB or the Spicetify team.**
