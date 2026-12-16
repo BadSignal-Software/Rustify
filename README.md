@@ -8,6 +8,8 @@
 
 **WARNING Rustify Is A WIP If You Experince Any Bugs Please Open A Issue In The Issues Tab**
 
+----------------------------------------------------------------------------------------------------------------------------------------------
+
 Spotify With Rustify When Minimised/Open In Background
 
 <img width="910" height="95" alt="Rustify" src="https://github.com/user-attachments/assets/3b168402-8bf8-4ca9-9efc-99b2ebe1e530" />
