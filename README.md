@@ -5,8 +5,6 @@ Version 0.3.0 · Windows 10 and 11 x64 · MIT license
 
 Rustify sets up missing components, checks whether Spotify’s interface needs repair, then starts Spotify and exits. You get the regular Spotify desktop player with Spicetify themes and extensions. Rustify runs no background watcher.
 
-**New here?** Start with [Quick start](#quick-start). If Spotify updated and Marketplace disappeared, see [Repair and recovery](#repair-and-recovery). For measurements and known limitations, see the [v1.0.0 release notes](Rustify_Release_Notes.md).
-
 ## Quick start
 
 1. Run **`Rustify.exe`** as a regular Windows user. You only need the executable to start setup. The blue icon is embedded.
