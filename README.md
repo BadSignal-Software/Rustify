@@ -12,7 +12,7 @@
 
 Spotify With Rustify When Minimised/Open In Background
 
-<img width="910" height="95" alt="Rustify" src="https://github.com/user-attachments/assets/3b168402-8bf8-4ca9-9efc-99b2ebe1e530" />
+<img width="910" height="99" alt="New rustifu" src="https://github.com/user-attachments/assets/c283e8e6-142a-4ca3-b5c3-6910949fb1c4" />
 
 ----------------------------------------------------------------------------------------------------------------------------------------------
 
