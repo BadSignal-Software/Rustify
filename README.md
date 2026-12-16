@@ -5,6 +5,7 @@
 [![License](https://img.shields.io/badge/License-MIT-green)](#)
 
 **A lightweight Windows launcher for Spotify Desktop, Spicetify, and Marketplace.**
+
 **WARNING this is WIP it currently does use less ram sometimes doesnt use any cpu usage at all if you experince any problems please open a issue in the issues tab.**
 
 Rustify sets up missing components, verifies and repairs Spotify’s interface after updates, starts Spotify, and exits immediately—leaving **no background watcher** running. You get the standard Spotify desktop player enhanced with Spicetify themes and extensions.
