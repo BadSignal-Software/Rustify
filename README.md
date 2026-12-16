@@ -12,10 +12,13 @@ Spotify With Rustify When Minimised/Open In Background
 
 <img width="910" height="95" alt="Rustify" src="https://github.com/user-attachments/assets/3b168402-8bf8-4ca9-9efc-99b2ebe1e530" />
 
+----------------------------------------------------------------------------------------------------------------------------------------------
+
 Spotify With Rustify When Open On Screen
 
 <img width="913" height="87" alt="rustify when opem" src="https://github.com/user-attachments/assets/67613e7c-b986-4104-a339-a5ba43b1fa9a" />
 
+----------------------------------------------------------------------------------------------------------------------------------------------
 
 Rustify sets up missing components, verifies and repairs Spotify’s interface after updates, starts Spotify, and exits immediately—leaving **no background watcher** running. You get the standard Spotify desktop player enhanced with Spicetify themes and extensions.
 
