@@ -110,4 +110,4 @@ cargo test --locked -- --include-ignored
 
 ## 📄 License
 
-Rustify’s launcher code is licensed under the **MIT License** (see `LICENSE` in the source package). Spotify, Spicetify, and Marketplace are independent projects governed by their own terms and licenses; Rustify is not affiliated with or endorsed by either project.
+**Disclaimer: Rustify is an independent, third-party launcher built to work alongside Spotify and Spicetify. While it utilizes the open-source Spicetify CLI and Marketplace tools to customize the Spotify desktop client, Rustify is not affiliated with, endorsed by, or officially connected to Spotify AB or the Spicetify team.**
