@@ -1,6 +1,6 @@
 # Rustify
 
-[![Version](https://img.shields.io/badge/Version-0.3.0-blue)](#)
+[![Version](https://img.shields.io/badge/Version-1.0.1-blue)](#)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20x64-0078D6)](#)
 [![License](https://img.shields.io/badge/License-MIT-green)](#)
 
