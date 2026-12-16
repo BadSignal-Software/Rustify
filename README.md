@@ -8,7 +8,7 @@
 
 **WARNING Rustify Is A WIP If You Experince Any Bugs Please Open A Issue In The Issues Tab**
 
-<img width="907" height="129" alt="Rustify Usage" src="https://github.com/user-attachments/assets/f52def09-a5c7-4c7f-b556-883f5af095ae" />
+<img width="910" height="95" alt="Rustify" src="https://github.com/user-attachments/assets/3b168402-8bf8-4ca9-9efc-99b2ebe1e530" />
 
 Rustify sets up missing components, verifies and repairs Spotify’s interface after updates, starts Spotify, and exits immediately—leaving **no background watcher** running. You get the standard Spotify desktop player enhanced with Spicetify themes and extensions.
 
