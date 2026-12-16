@@ -7,6 +7,7 @@
 ## ⚡ Key Highlights
 
 - **Lower Memory Footprint:** Launches Spotify with V8 and Chromium memory-saving flags (`--js-flags=--optimize-for-size` and `--enable-low-end-device-mode`), typically bringing RAM usage down to **~600–750 MB** compared to standard Spicetify setups that often sit around **1.1–1.3 GB**. *(Note: Actual RAM usage varies depending on installed themes, extensions, and Spotify version.)*
+- - **Lower Cpu Footprint:** Used to use around 20% odd of CPU, We optimised it to use 0.2% - 0.8%, again actual CPU Usage depends on installed elements.
 - **Zero Background Overhead:** Checks and patches your installation on launch, starts Spotify, and exits cleanly.
 - **One-Click First-Time Setup:** Automatically fetches and verifies the official Spotify Desktop installer, Spicetify CLI (`v2.46.7`), and Spicetify Marketplace (`v1.0.12`).
 - **Safe, Atomic Patching:** Stages patches in an isolated temporary workspace with automatic rollback on failure, keeping your stock Spotify files backed up under `%APPDATA%\spicetify\Backup`.
@@ -17,7 +18,7 @@
 ## 🚀 Quick Start
 
 1. Download the latest release archive (`Full Rustify.zip`) and extract it to a folder of your choice.
-2. On **Windows 10 or 11 (x64)**, double-click **`Rustify.exe`** as a regular user.
+2. On **Windows 10 or 11 (x64)**, double-click **`Rustify-1.0.0.exe`** as a regular user.
 3. **First-Time Setup (New PC):**
    - Review and accept the setup prompt. Rustify will download any missing components from official sources.
    - Complete the Spotify installation, sign in **inside Spotify**, and quit Spotify completely from the system tray icon so Rustify can finish applying Spicetify and Marketplace.
@@ -71,6 +72,10 @@ cargo test --locked -- --include-ignored
 ```
 
 ---
+
+## 🪲 Bugs
+
+If you see any bugs please open an issue on this REPO, we will try to respnd as fast as possible. Also it is important to note not all extensions or themes have been tested, so we dont know their behaviour.
 
 ## 📄 License
 
