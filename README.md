@@ -33,6 +33,7 @@ Rustify sets up missing components, verifies and repairs Spotify’s interface a
 
 Run these commands in PowerShell from the folder containing `Rustify.exe`:
 
+**Commands Are Optinal**
 | Command | Mode / Action |
 | :--- | :--- |
 | `.\Rustify.exe` | **Default:** Launch Spotify with lower-memory settings. |
