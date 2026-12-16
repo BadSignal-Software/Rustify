@@ -1,0 +1,12 @@
+[package]
+name = "rustify"
+version = "0.3.0"
+edition = "2021"
+license = "MIT"
+description = "Windows installer and launcher for Spotify Desktop with Spicetify and Marketplace"
+
+[profile.release]
+opt-level = "s"
+strip = true
+panic = "abort"
+
