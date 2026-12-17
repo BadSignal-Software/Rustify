@@ -1,0 +1,29 @@
+name: Windows
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-2022, windows-2025]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate Windows SDK resource compiler
+        shell: pwsh
+        run: |
+          $rc = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\rc.exe" |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$rc) { throw "Windows SDK not found" }
+          $rc.DirectoryName >> $env:GITHUB_PATH
+      - run: node --check src/controls.js
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: Copy-Item target/release/rustify.exe Rustify.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rustify-x64-${{ matrix.os }}
+          path: Rustify.exe

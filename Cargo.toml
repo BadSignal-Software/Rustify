@@ -1,6 +1,6 @@
 [package]
 name = "rustify"
-version = "0.4.0"
+version = "2.0.0"
 edition = "2021"
 license = "MIT"
 description = "Windows installer and launcher for Spotify Desktop with Spicetify and Marketplace"

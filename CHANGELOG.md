@@ -1,6 +1,6 @@
 # Rustify release notes
 
-## 0.4.0 — Windows x64
+## 2.0.0 — Windows x64
 
 ### Upgrading
 
@@ -19,6 +19,6 @@ Replace Rustify.exe. Existing healthy profiles open as before. Quit Spotify and 
 
 This is a Windows launcher. Performance depends on Spotify and the user's customisations. The public build excludes private Frosty changes and plugin-specific Bookmark code. Use `--standard` to troubleshoot launch flag issues. Compatibility with every Spotify update, custom theme and plugin is not guaranteed.
 
-## 0.3.0
+## Earlier builds
 
 - Introduced the embedded Windows icon, memory-saving launch options, setup and repair for the standard Spotify desktop installation with Spicetify and Marketplace.

@@ -1,13 +1,19 @@
 # Rustify
 
-**A Windows x64 launcher and repair tool for Spotify Desktop and Spicetify.**  
+[![Version](https://img.shields.io/badge/Version-2.0.0-blue)](https://github.com/BadSignal-Software/Rustify/releases/tag/2.0.0)
+![Windows x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D6)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+**Work in progress.** Please [report bugs](https://github.com/BadSignal-Software/Rustify/issues) with steps to reproduce.
+
+**A Windows x64 launcher and repair tool for Spotify Desktop and Spicetify.**
 [Release notes](CHANGELOG.md) · [MIT license](LICENSE) · [Build from source](#build-from-source)
 
 Rustify checks the current Windows user's Spotify setup, prepares missing components with permission, starts Spotify and exits. Spotify handles sign-in, music, Home and playlists. Spicetify handles themes and extensions. Rustify has no background service.
 
 ## Getting started
 
-1. Download **Rustify.exe** from a release or build it from source. The icon is embedded. Run it as your regular Windows user.
+1. Download [Rustify.exe](https://github.com/BadSignal-Software/Rustify/releases/download/2.0.0/Rustify.exe) from the 2.0.0 release or build it from source. The icon is embedded. Run it as your regular Windows user.
 2. Review the setup prompt. On a new profile Rustify offers Spotify Desktop, Spicetify CLI and Marketplace as needed. Existing Spicetify profiles keep their current Marketplace preference.
 3. If asked, finish signing in inside Spotify, then select **Quit** from Spotify's system tray menu. Closing the window may leave Spotify running.
 4. Run Rustify again if setup was interrupted. Once Spotify opens, use Marketplace if enabled, or manage themes and extensions with your existing Spicetify tools.
@@ -50,6 +56,18 @@ Append `--no-launch` to skip the final launch, for example `.\Rustify.exe --repa
 - Frosty-specific snow, navigation effects, artwork tweaks and the local Bookmark workaround are outside the public launcher. They stay in any profile that already has them.
 - Default launches pass `--js-flags=--optimize-for-size` and `--enable-low-end-device-mode`. These are hints. Memory, CPU and page speed vary with hardware, content, animations and extensions. For a fair comparison, quit Spotify completely before changing modes. Separate Windows shortcuts or startup entries may carry their own flags. Rustify does not edit them.
 
+### Task Manager examples
+
+These screenshots from an earlier build show one PC under two conditions. They are illustrations, not performance targets for 2.0.0.
+
+**Spotify minimised**
+
+<img width="910" height="99" alt="Task Manager with Spotify minimised" src="https://github.com/user-attachments/assets/c283e8e6-142a-4ca3-b5c3-6910949fb1c4" />
+
+**Spotify visible**
+
+<img width="913" height="87" alt="Task Manager with Spotify visible" src="https://github.com/user-attachments/assets/67613e7c-b986-4104-a339-a5ba43b1fa9a" />
+
 ## Verification and recovery
 
 New installations use the [Spotify desktop installer](https://download.scdn.co/SpotifySetup.exe), [Spicetify CLI 2.46.7](https://github.com/spicetify/cli/releases/tag/v2.46.7) and [Marketplace 1.0.12](https://github.com/spicetify/marketplace/releases/tag/v1.0.12). Rustify checks the Spotify installer for a valid Spotify AB signature and checks downloaded ZIP files against the SHA-256 values in [setup.rs](src/setup.rs). Existing tools and third-party plugins are not reverified. Install extensions only from sources you trust.
@@ -65,6 +83,8 @@ Before major updates, back up your Spicetify settings and export Marketplace dat
 | No matching backup | Use a fresh official Spotify desktop installation to obtain matching stock files. Avoid copying backups between versions |
 
 ## Build from source
+
+Rust handles setup, verification, repair and launching. JavaScript supplies the widget compatibility fix. Windows PowerShell handles package verification and extraction.
 
 Use stable Rust for Windows x64. With MSVC, install Visual Studio C++ Build Tools and a Windows SDK, then use a developer shell with `rc.exe` on PATH. GNU builds need `windres` or a `WINDRES` environment variable pointing to it.
 
