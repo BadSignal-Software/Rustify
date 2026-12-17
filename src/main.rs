@@ -23,21 +23,8 @@ fn dir(key: &str) -> Result<PathBuf> {
         .map(PathBuf::from)
         .ok_or(error("Windows profile path is missing."))
 }
-fn val<'a>(s: &'a str, key: &str) -> &'a str {
-    s.lines()
-        .filter_map(|l| l.split_once('='))
-        .find(|(k, _)| k.trim() == key)
-        .map(|(_, v)| v.trim().trim_matches('"'))
-        .unwrap_or("")
-}
-fn set(s: &str, key: &str, v: &str) -> String {
-    s.lines()
-        .map(|l| match l.split_once('=') {
-            Some((k, _)) if k.trim() == key => format!("{k}= {v}\r\n"),
-            _ => format!("{l}\r\n"),
-        })
-        .collect()
-}
+mod config;
+use config::*;
 #[link(name = "user32")]
 extern "system" {
     fn MessageBoxW(hwnd: usize, msg: *const u16, title: *const u16, flags: u32) -> i32;
@@ -97,11 +84,21 @@ fn contains(path: &Path, needle: &str) -> Result<bool> {
         buf.copy_within(size - keep..size, 0);
     }
 }
-fn valid(apps: &Path, deep: bool) -> bool {
+fn valid(apps: &Path, deep: bool, config: &str) -> bool {
     let x = apps.join("xpui");
     let html = fs::read_to_string(x.join("index.html")).unwrap_or_default();
-    !apps.join("xpui.spa").exists()
-        && html.contains("extensions/marketplace/extension.js")
+    if apps.join("xpui.spa").exists() || html.is_empty() {
+        return false;
+    }
+    if val(config, "expose_apis") != "0"
+        && !(html.contains("spicetifyWrapper.js") && x.join("helper/spicetifyWrapper.js").is_file())
+    {
+        return false;
+    }
+    if !market(config) {
+        return true;
+    }
+    html.contains("extensions/marketplace/extension.js")
         && html.contains("spicetifyWrapper.js")
         && x.join("helper/spicetifyWrapper.js").is_file()
         && x.join("extensions/marketplace/extension.js").is_file()
@@ -152,7 +149,7 @@ fn commit(root: &Path, changes: Vec<(PathBuf, PathBuf)>) -> Result<()> {
 // These are hints for Spotify's embedded Chromium and V8. Neither is a heap cap.
 fn playback_flags(mode: &str) -> &'static [&'static str] {
     match mode {
-        "" | "--repair" => &[
+        "" | "--repair" | "--marketplace" => &[
             "--js-flags=--optimize-for-size",
             "--enable-low-end-device-mode",
         ],
@@ -160,30 +157,63 @@ fn playback_flags(mode: &str) -> &'static [&'static str] {
     }
 }
 
+mod options;
+use options::*;
 fn run() -> Result<()> {
-    let mode = env::args().nth(1).unwrap_or_default();
-    demand(
-        matches!(
-            mode.as_str(),
-            "" | "--standard" | "--check" | "--repair" | "--restore"
-        ),
-        "Choose --standard, --check, --repair, --restore, or no arguments.",
-    )?;
+    let options = Options::parse(env::args_os().skip(1))?;
+    let mode = options.mode.as_str();
+    if mode == "--help" {
+        println!("Rustify {}\nRustify.exe [--standard | --check | --repair | --marketplace | --restore] [--no-launch]\nSee README.md for setup and recovery.",env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
+    if mode == "--version" {
+        println!("Rustify {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
     let profile = dir("APPDATA")?;
     let app = profile.join("Spotify");
     let apps = app.join("Apps");
-    let cfg = profile.join("spicetify");
+    let cfg = env::var_os("SPICETIFY_CONFIG")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| profile.join("spicetify"));
+    demand(
+        cfg.is_absolute(),
+        "SPICETIFY_CONFIG must point to an absolute configuration directory.",
+    )?;
     let ini = cfg.join("config-xpui.ini");
     let cli = dir("LOCALAPPDATA")?.join("spicetify/spicetify.exe");
     let spotify = app.join("Spotify.exe");
-    if mode != "--check" && mode != "--restore" && !setup::prepare(&app, &cfg, &cli)? {
-        return Ok(());
+    let before = match fs::read_to_string(&ini) {
+        Ok(s) => Some(s),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => None,
+        Err(e) => return Err(error(&format!("Cannot read {}: {e}", ini.display()))),
+    };
+    let old = before.as_deref().unwrap_or("");
+    if before.is_some() {
+        demand(
+            !old.trim().is_empty(),
+            "Empty Spicetify config. Check config-xpui.ini before continuing.",
+        )?;
+        demand(same_path(val(old,"spotify_path"),&app),"Your configuration points to another Spotify installation. Only the regular per-user Windows desktop path is supported.")?;
+        demand(
+            val(old, "prefs_path").is_empty()
+                || same_path(val(old, "prefs_path"), &app.join("prefs")),
+            "Custom Spotify prefs paths are unsupported. Your configuration was left unchanged.",
+        )?;
     }
-    let config = fs::read_to_string(&ini)?;
-    demand(
-        spotify.is_file() && Path::new(val(&config, "spotify_path")) == app,
-        "This edition needs your regular Windows Spotify installation.",
-    )?;
+    let config = if matches!(mode, "--check" | "--restore") {
+        demand(
+            before.is_some() && spotify.is_file(),
+            "Spotify or Spicetify configuration missing. Run Rustify normally to set up.",
+        )?;
+        old.to_owned()
+    } else {
+        let Some(s) = setup::prepare(&app, &cfg, &cli, old, mode == "--marketplace")? else {
+            return Ok(());
+        };
+        s
+    };
     let prefs = fs::read_to_string(app.join("prefs"))?;
     let version = val(&prefs, "app.last-launched-version");
     demand(
@@ -192,16 +222,25 @@ fn run() -> Result<()> {
     )?;
     let same = val(&config, "version") == version;
     let fresh = apps.join("xpui.spa").is_file();
-    let ready = same && valid(&apps, mode == "--check");
+    let ready = same && valid(&apps, mode == "--check", &config);
     if mode == "--check" {
         println!(
-            "Spotify {version}   |   {}   |   Marketplace files {}",
+            "Spotify {version}   |   {}   |   interface {}",
             val(&config, "current_theme"),
             if ready { "ready" } else { "need repair" }
         );
-        return demand(ready, "Marketplace validation did not pass.");
+        println!(
+            "Marketplace: {} | CLI installed: {} | INI extensions (excludes Marketplace): {}",
+            market(&config),
+            cli.is_file(),
+            val(&config, "extensions")
+        );
+        return demand(
+            ready,
+            "Interface validation failed. Check the Spotify version and run --repair.",
+        );
     }
-    if matches!(mode.as_str(), "--repair" | "--restore") || !ready {
+    if matches!(mode, "--repair" | "--restore" | "--marketplace") || !ready {
         let restore = mode == "--restore";
         if restore && fresh {
             return Ok(());
@@ -211,15 +250,24 @@ fn run() -> Result<()> {
             "No matching Spotify backup. Open Spotify normally after updating and retry.",
         )?;
         demand(
-            restore
-                || (cli.is_file()
-                    && val(&config, "custom_apps")
-                        .split('|')
-                        .any(|s| s.trim() == "marketplace")),
-            "Spicetify CLI and Marketplace must already be installed and enabled.",
+            restore || cli.is_file(),
+            "Spicetify CLI missing. Run Rustify normally to install it.",
+        )?;
+        demand(
+            cfg.components().next() == app.components().next(),
+            "Repair requires Spotify and Spicetify settings on the same drive.",
+        )?;
+        demand(
+            restore || !market(&config) || val(&config, "expose_apis") != "0",
+            "Marketplace requires expose_apis = 1 in [Preprocesses]. Settings left unchanged.",
         )?;
         println!("\n  RUSTIFY   /   Spotify Desktop + Spicetify\n\n  Spotify {version}\n");
         while running()? {
+            if options.no_launch {
+                return Err(error(
+                    "Spotify is running. Quit Spotify before repairing or restoring.",
+                ));
+            }
             if message("Quit Spotify from its tray menu, then click Retry. Your music will stop when you quit.",0x35)!=4{return Ok(())}
         }
         let tmp = cfg.join("Rustify-work");
@@ -236,7 +284,12 @@ fn run() -> Result<()> {
             cfg.join("Backup")
         };
         for f in ["xpui.spa", "login.spa"] {
-            fs::copy(source.join(f), stage.join(f))?;
+            fs::copy(source.join(f), stage.join(f)).map_err(|e| {
+                error(&format!(
+                    "Cannot stage {}: {e}. Check your Spotify backup.",
+                    source.join(f).display()
+                ))
+            })?;
         }
         for item in fs::read_dir(&apps)? {
             let file = item?;
@@ -316,7 +369,8 @@ fn run() -> Result<()> {
                     && sc.join("Extracted").is_dir(),
                 "Spicetify did not create the expected isolated backup and extracted folders.",
             )?;
-            demand(valid(&stage,true),"Marketplace files or the navigation route are missing from the patched interface. Spotify was left unchanged.")?;
+            demand(valid(&stage,true,&config),"Staged Spicetify interface or selected Marketplace routes failed verification. Spotify was left unchanged.")?;
+            install_controls(&stage)?;
             fs::write(
                 &temp_ini,
                 set(
@@ -331,7 +385,10 @@ fn run() -> Result<()> {
         }
         demand(
             !running()?
-                && fs::read_to_string(&ini)? == config
+                && match fs::read_to_string(&ini) {
+                    Ok(now) => Some(now) == before,
+                    Err(e) => e.kind() == io::ErrorKind::NotFound && before.is_none(),
+                }
                 && val(
                     &fs::read_to_string(app.join("prefs"))?,
                     "app.last-launched-version",
@@ -345,9 +402,9 @@ fn run() -> Result<()> {
         }
         drop(guard);
     }
-    if !env::args().any(|arg| arg == "--no-launch") {
+    if !options.no_launch {
         Command::new(spotify)
-            .args(playback_flags(&mode))
+            .args(playback_flags(mode))
             .current_dir(app)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -355,6 +412,19 @@ fn run() -> Result<()> {
             .spawn()?;
     }
     Ok(())
+}
+
+fn main() {
+    if let Err(e) = run() {
+        eprintln!("{e}");
+        if !env::args_os()
+            .skip(1)
+            .any(|arg| arg == "--check" || arg == "--no-launch")
+        {
+            message(&e.to_string(), 0x10);
+        }
+        std::process::exit(1);
+    }
 }
 
 #[cfg(test)]
@@ -376,7 +446,7 @@ mod tests {
     }
     #[test]
     fn keeps_themes_and_extensions() {
-        let cfg = "[Setting]\ncurrent_theme = Custom\nextensions = a.js|b.js\nversion = 1.2\n";
+        let cfg = "[Setting]\ncurrent_theme = Custom\n[AdditionalOptions]\nextensions = a.js|b.js\n[Backup]\nversion = 1.2\n";
         let changed = set(cfg, "version", "1.3");
         assert_eq!(val(&changed, "current_theme"), "Custom");
         assert_eq!(val(&changed, "extensions"), "a.js|b.js");
@@ -400,16 +470,5 @@ mod tests {
         .is_err());
         assert_eq!(fs::read(a).unwrap(), b"old");
         assert_eq!(fs::read(b).unwrap(), b"new");
-    }
-}
-fn main() {
-    if let Err(e) = run() {
-        eprintln!("{e}");
-        if env::args().nth(1).as_deref() != Some("--check")
-            && !env::args().any(|arg| arg == "--no-launch")
-        {
-            message(&e.to_string(), 0x10);
-        }
-        std::process::exit(1);
     }
 }

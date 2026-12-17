@@ -26,7 +26,8 @@ fn verified(url: &str, path: &Path, hash: &str) -> Result<()> {
             "2",
             "-o",
         ])
-        .arg(path)
+        .current_dir(path.parent().unwrap())
+        .arg(path.file_name().unwrap())
         .arg(url)
         .status()?;
     demand(
@@ -65,11 +66,11 @@ fn package(path: &Path, cli: bool) -> Result<()> {
     } else {
         verified(MARKET, &archive, MARKET_SHA)?
     }
-    let ok = Command::new(dir("SystemRoot")?.join("System32/tar.exe"))
-        .arg("-xf")
-        .arg(archive)
-        .arg("-C")
-        .arg(&unpack)
+    let ok = Command::new(dir("SystemRoot")?.join("System32/WindowsPowerShell/v1.0/powershell.exe"))
+        .args(["-NoProfile","-NonInteractive","-Command",
+            "$ErrorActionPreference='Stop';Add-Type -AssemblyName System.IO.Compression.FileSystem;[IO.Compression.ZipFile]::ExtractToDirectory($env:RUSTIFY_ZIP,$env:RUSTIFY_DEST)"])
+        .env("RUSTIFY_ZIP",&archive)
+        .env("RUSTIFY_DEST",&unpack)
         .status()?;
     demand(ok.success(), "Failed to unpack the release.")?;
     let src = if cli {
@@ -100,27 +101,22 @@ fn version_ready(app: &Path) -> bool {
         )
         .is_empty()
 }
-pub fn prepare(app: &Path, cfg: &Path, cli: &Path) -> Result<bool> {
+pub fn prepare(
+    app: &Path,
+    cfg: &Path,
+    cli: &Path,
+    old: &str,
+    request_market: bool,
+) -> Result<Option<String>> {
     let spotify = app.join("Spotify.exe");
-    let ini = cfg.join("config-xpui.ini");
-    let market = cfg.join("CustomApps/marketplace");
+    let market_dir = cfg.join("CustomApps/marketplace");
     let need_spotify = !spotify.is_file();
     let need_cli = !cli.is_file();
-    let need_market = !market.join("extension.js").is_file() || !market.join("index.js").is_file();
-    let old = if ini.exists() {
-        fs::read_to_string(&ini)?
-    } else {
-        String::new()
-    };
-    if !old.is_empty() && Path::new(val(&old, "spotify_path")) != app {
-        return Err(error("Your existing Spicetify config points to a different Spotify installation. Rustify supports the standard desktop path and left that config unchanged."));
-    }
-    let missing = !val(&old, "custom_apps")
-        .split('|')
-        .any(|s| s.trim() == "marketplace");
-    if !need_spotify && !need_cli && !need_market && !missing && version_ready(app) {
-        return Ok(true);
-    }
+    let missing = old.is_empty() || (request_market && !market(old));
+    let need_market = (missing || market(old))
+        && !["extension.js", "index.js", "manifest.json", "style.css"]
+            .iter()
+            .all(|f| market_dir.join(f).is_file());
     let mut tasks = Vec::new();
     if need_spotify {
         tasks.push("Install the official Spotify desktop app for this Windows user.")
@@ -134,7 +130,7 @@ pub fn prepare(app: &Path, cfg: &Path, cli: &Path) -> Result<bool> {
     if missing {
         tasks.push("Enable Marketplace in Spicetify.")
     }
-    if !tasks.is_empty() && message(&format!("Rustify first setup\n\n{}\n\nSpotify will handle your sign-in. Rustify never asks for your password.\n\nContinue?",tasks.join("\n")),0x24)!=6{return Ok(false)}
+    if !tasks.is_empty() && message(&format!("Rustify first setup\n\n{}\n\nSpotify will handle your sign-in. Rustify never asks for your password.\n\nContinue?",tasks.join("\n")),0x24)!=6{return Ok(None)}
     if need_spotify {
         let tmp = temp(&dir("LOCALAPPDATA")?.join("Rustify"))?;
         let setup = tmp.0.join("SpotifySetup.exe");
@@ -159,7 +155,7 @@ pub fn prepare(app: &Path, cfg: &Path, cli: &Path) -> Result<bool> {
             Command::new(&spotify).current_dir(app).spawn()?;
         }
         loop {
-            if message("Finish Spotify setup, sign in inside Spotify, and quit it using its tray icon. Click OK when done. You can also cancel and run Rustify again later.",0x41)!=1{return Ok(false)}
+            if message("Finish Spotify setup, sign in inside Spotify, and quit it using its tray icon. Click OK when done. You can also cancel and run Rustify again later.",0x41)!=1{return Ok(None)}
             if version_ready(app) && !running()? {
                 break;
             }
@@ -172,7 +168,7 @@ pub fn prepare(app: &Path, cfg: &Path, cli: &Path) -> Result<bool> {
     fs::create_dir_all(cfg)?;
     if need_market {
         println!("  Installing Marketplace...");
-        package(&market, false)?;
+        package(&market_dir, false)?;
     }
     if old.is_empty() {
         let theme = cfg.join("Themes/marketplace");
@@ -187,22 +183,20 @@ pub fn prepare(app: &Path, cfg: &Path, cli: &Path) -> Result<bool> {
             "prefs_path",
             &app.join("prefs").display().to_string(),
         );
-        fs::write(&ini, template)?;
+        Ok(Some(template))
     } else if missing {
-        demand(old.lines().any(|line|line.split_once('=').is_some_and(|(key,_)|key.trim()=="custom_apps")),"Your Spicetify config lacks custom_apps. Regenerate the config using the official CLI.")?;
-        let existing = val(&old, "custom_apps").trim_matches('|');
-        let new = if existing.is_empty() {
-            "marketplace".to_owned()
-        } else {
-            format!("{existing}|marketplace")
-        };
-        let back = cfg.join("config-before-rustify.ini");
-        if !back.exists() {
-            fs::copy(&ini, back)?;
+        let backup = cfg.join("config-before-rustify.ini");
+        if !backup.exists() {
+            fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(backup)
+                .and_then(|mut f| std::io::Write::write_all(&mut f, old.as_bytes()))?;
         }
-        fs::write(&ini, set(&old, "custom_apps", &new))?;
+        Ok(Some(enable_market(old)))
+    } else {
+        Ok(Some(old.to_owned()))
     }
-    Ok(true)
 }
 #[cfg(test)]
 mod tests {
